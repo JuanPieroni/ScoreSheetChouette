@@ -7,6 +7,7 @@
 import DateTimePicker from '@react-native-community/datetimepicker';
 import * as Haptics from 'expo-haptics';
 import { useCallback, useMemo, useState } from 'react';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
   Alert,
   KeyboardAvoidingView,
@@ -50,6 +51,7 @@ function buildInitialState(session) {
 }
 
 export default function SessionForm({ session = null, onSubmit, onDelete, submitLabel }) {
+  const insets = useSafeAreaInsets();
   const [form, setForm] = useState(() => buildInitialState(session));
   const [errors, setErrors] = useState({});
   const [isSaving, setIsSaving] = useState(false);
@@ -202,7 +204,7 @@ export default function SessionForm({ session = null, onSubmit, onDelete, submit
       </ScrollView>
 
       {/* Accion fija al pie */}
-      <View style={styles.footer}>
+      <View style={[styles.footer, { paddingBottom: Math.max(layout.screenPadding, insets.bottom) }]}>
         <Button
           label={submitLabel || strings.form.save}
           onPress={handleSubmit}
@@ -287,7 +289,9 @@ const styles = StyleSheet.create({
     paddingTop: spacing.xxl,
   },
   footer: {
-    padding: layout.screenPadding,
+    paddingTop: layout.screenPadding,
+    paddingHorizontal: layout.screenPadding,
+    paddingBottom: layout.screenPadding,
     borderTopWidth: borderWidths.hairline,
     borderTopColor: colors.border,
     backgroundColor: colors.bg,

@@ -29,6 +29,13 @@
       "expo-sharing",
       "@react-native-community/datetimepicker",
       "expo-font"
-    ]
+    ],
+    "extra": {
+      "router": {},
+      "eas": {
+        "projectId": "ed4d795e-c02f-4c81-911f-28241ce6d499"
+      }
+    },
+    "owner": "seisduro"
   }
 }
