@@ -1,0 +1,115 @@
+/** Todos los textos visibles de la app, en un solo lugar. */
+
+export const strings = {
+  tabs: {
+    dashboard: 'Resumen',
+    sessions: 'Sesiones',
+    add: 'Nueva',
+    settings: 'Ajustes',
+  },
+
+  dashboard: {
+    title: 'Resumen',
+    totalLabel: 'Puntos acumulados',
+    subtitleSessions: (n) => (n === 1 ? '1 sesión registrada' : `${n} sesiones registradas`),
+    chartTitle: 'Varianza acumulada',
+    chartEmpty: 'Cargá al menos 2 sesiones para ver la curva de varianza.',
+    statsTitle: 'Métricas',
+    breakdownStakes: 'Por stakes',
+    breakdownWeekday: 'Por día de la semana',
+    confidenceTitle: 'Intervalo de confianza (95%)',
+    confidenceHelp:
+      'Rango probable de tu promedio real por sesión. Si incluye el 0, todavía no hay evidencia de que ganes o pierdas de forma sostenida.',
+    empty: 'Todavía no hay sesiones.',
+    emptyHint: 'Tocá "Nueva" para cargar tu primera sesión, incluso con fecha pasada.',
+  },
+
+  stats: {
+    total: 'Total',
+    sessions: 'Sesiones',
+    avg: 'Prom. sesión',
+    median: 'Mediana',
+    stdDev: 'Desvío est.',
+    pointsPerHour: 'Puntos / hora',
+    winRate: 'Win rate',
+    best: 'Mejor sesión',
+    worst: 'Peor sesión',
+    maxDrawdown: 'Max drawdown',
+    currentStreak: 'Racha actual',
+    longestWin: 'Mejor racha',
+    longestLoss: 'Peor racha',
+    hoursPlayed: 'Horas jugadas',
+    avgWin: 'Prom. ganada',
+    avgLoss: 'Prom. perdida',
+  },
+
+  sessions: {
+    title: 'Sesiones',
+    empty: 'No hay sesiones cargadas.',
+    emptyHint: 'Las sesiones que agregues van a aparecer acá, agrupadas por mes.',
+    monthNet: 'Neto',
+    deleteTitle: 'Borrar sesión',
+    deleteMessage: '¿Seguro que querés borrar esta sesión? No se puede deshacer.',
+  },
+
+  form: {
+    newTitle: 'Nueva sesión',
+    editTitle: 'Editar sesión',
+    pointsLabel: 'Puntos',
+    resultWin: 'Gané',
+    resultLoss: 'Perdí',
+    dateLabel: 'Fecha',
+    stakesLabel: 'Stakes',
+    stakesPlaceholder: 'Ej: 1/2, 5/10, torneo',
+    durationLabel: 'Duración',
+    durationPlaceholder: 'minutos',
+    notesLabel: 'Notas',
+    notesPlaceholder: 'Opcional: rival, sensaciones, errores…',
+    save: 'Guardar sesión',
+    saveEdit: 'Guardar cambios',
+    delete: 'Borrar sesión',
+    errorPoints: 'Ingresá una cantidad de puntos mayor a 0.',
+    errorDate: 'Elegí una fecha válida.',
+    savedNew: 'Sesión guardada.',
+    savedEdit: 'Cambios guardados.',
+  },
+
+  settings: {
+    title: 'Ajustes',
+    dataSection: 'Respaldo de datos',
+    exportCsv: 'Exportar a CSV',
+    exportCsvHelp: 'Compartí el archivo por WhatsApp, Drive o mail para no perder el historial.',
+    importCsv: 'Importar desde CSV',
+    importCsvHelp: 'Se saltean las sesiones duplicadas (misma fecha, puntos y duración).',
+    dangerSection: 'Zona de riesgo',
+    clearAll: 'Borrar todos los datos',
+    clearAllTitle: 'Borrar todos los datos',
+    clearAllMessage: 'Se van a borrar todas las sesiones de forma permanente. ¿Continuar?',
+    aboutSection: 'Formato del CSV',
+    csvFormatHelp:
+      'Columnas: fecha (AAAA-MM-DD), puntos, stakes, duracion_min, notas. La primera fila es el encabezado.',
+    exportEmpty: 'No hay sesiones para exportar.',
+    exportOk: (n) => `${n} sesiones exportadas.`,
+    importOk: (added, skipped) =>
+      `${added} sesiones importadas${skipped > 0 ? `, ${skipped} duplicadas salteadas` : ''}.`,
+    importEmpty: 'No se encontraron sesiones válidas en el archivo.',
+    importError: 'No se pudo leer el archivo. Revisá que sea un CSV con el formato indicado.',
+    sharingUnavailable: 'Este dispositivo no permite compartir archivos.',
+  },
+
+  common: {
+    cancel: 'Cancelar',
+    delete: 'Borrar',
+    confirm: 'Confirmar',
+    ok: 'Listo',
+    error: 'Error',
+    loading: 'Cargando…',
+    noData: '—',
+    all: 'Todo',
+    days30: '30 días',
+    days90: '90 días',
+    days365: '1 año',
+  },
+};
+
+export default strings;
