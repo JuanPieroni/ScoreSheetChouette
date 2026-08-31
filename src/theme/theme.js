@@ -22,9 +22,9 @@ export const colors = {
   textMuted: '#5A646E',
 
   // Semanticos
-  positive: '#03C03C',
+  positive: '#caeb0e',
   negative: '#FF3800',
-  neutral: '#8B959F',
+  neutral: '#f6f6f7',
 
   // Acento (= positivo, un solo acento con rol claro)
   accent: '#03C03C',
