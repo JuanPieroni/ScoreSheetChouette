@@ -1,3 +1,4 @@
+import 'expo-dev-client';
 /** Layout raiz: fuentes, estado global de sesiones y stack de navegacion. */
 
 import {
