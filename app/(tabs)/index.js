@@ -7,6 +7,8 @@ import { useMemo, useState } from 'react';
 import { RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 
 import BreakdownTable from '../../src/components/BreakdownTable';
+import DistributionChart from '../../src/components/DistributionChart';
+import SessionBarChart from '../../src/components/SessionBarChart';
 import VarianceChart from '../../src/components/VarianceChart';
 import AppText, { tabularNumbers } from '../../src/components/ui/AppText';
 import EmptyState from '../../src/components/ui/EmptyState';
@@ -18,8 +20,6 @@ import strings from '../../src/constants/strings';
 import { useSessions } from '../../src/store/SessionsProvider';
 import { borderWidths, colors, layout, radii, spacing, toneColor } from '../../src/theme/theme';
 import {
-  formatDuration,
-  formatHours,
   formatNumber,
   formatPercent,
   formatSigned,
@@ -27,26 +27,33 @@ import {
 } from '../../src/utils/format';
 import {
   computeStats,
-  filterByDays,
+  filterByCount,
+  sortSessions,
   stakesBreakdown,
-  weekdayBreakdown,
 } from '../../src/utils/stats';
 
 const RANGE_OPTIONS = [
-  { value: 30, label: strings.common.days30 },
-  { value: 90, label: strings.common.days90 },
-  { value: 365, label: strings.common.days365 },
+  { value: 10, label: strings.common.last10 },
+  { value: 25, label: strings.common.last25 },
+  { value: 50, label: strings.common.last50 },
   { value: null, label: strings.common.all },
+];
+
+const CHART_OPTIONS = [
+  { value: 'variance', label: 'Varianza' },
+  { value: 'bars', label: 'Barras' },
+  { value: 'dist', label: 'Distrib.' },
 ];
 
 export default function DashboardScreen() {
   const { sessions, isLoading, refresh } = useSessions();
   const [rangeDays, setRangeDays] = useState(null);
+  const [chartType, setChartType] = useState('variance');
 
-  const scoped = useMemo(() => filterByDays(sessions, rangeDays), [sessions, rangeDays]);
+  const scoped = useMemo(() => filterByCount(sessions, rangeDays), [sessions, rangeDays]);
   const stats = useMemo(() => computeStats(scoped), [scoped]);
   const byStakes = useMemo(() => stakesBreakdown(scoped), [scoped]);
-  const byWeekday = useMemo(() => weekdayBreakdown(scoped), [scoped]);
+  const sortedScoped = useMemo(() => sortSessions(scoped), [scoped]);
 
   const totalTone = toneColor(stats.total);
 
@@ -76,7 +83,6 @@ export default function DashboardScreen() {
           <EmptyState title={strings.dashboard.empty} hint={strings.dashboard.emptyHint} />
         ) : (
           <>
-            {/* Metrica principal */}
             <View style={styles.hero}>
               <AppText variant="label">{strings.dashboard.totalLabel}</AppText>
               <AppText variant="metricHero" color={totalTone} style={tabularNumbers}>
@@ -84,32 +90,34 @@ export default function DashboardScreen() {
               </AppText>
               <AppText variant="metricSm">
                 {strings.dashboard.subtitleSessions(stats.count)}
-                {stats.minutesPlayed > 0 ? ` · ${formatHours(stats.minutesPlayed)}` : ''}
               </AppText>
             </View>
 
-            {/* Curva de varianza */}
-            <SectionLabel>{strings.dashboard.chartTitle}</SectionLabel>
-            <VarianceChart
-              cumulative={stats.cumulative}
-              emptyMessage={strings.dashboard.chartEmpty}
-            />
+            <SectionLabel style={styles.sectionSpaced}>
+              {strings.dashboard.chartTitle}
+            </SectionLabel>
+            <View style={styles.chartSelectorRow}>
+              <SegmentedControl
+                options={CHART_OPTIONS}
+                value={chartType}
+                onChange={setChartType}
+                size="sm"
+              />
+            </View>
+            {chartType === 'variance' && (
+              <VarianceChart cumulative={stats.cumulative} emptyMessage={strings.dashboard.chartEmpty} />
+            )}
+            {chartType === 'bars' && (
+              <SessionBarChart sessions={sortedScoped} emptyMessage={strings.dashboard.chartEmpty} />
+            )}
+            {chartType === 'dist' && (
+              <DistributionChart sessions={sortedScoped} emptyMessage={strings.dashboard.chartEmpty} />
+            )}
 
-            {/* Grid de metricas */}
             <SectionLabel style={styles.sectionSpaced}>
               {strings.dashboard.statsTitle}
             </SectionLabel>
             <View style={styles.grid}>
-              <StatTile
-                label={strings.stats.pointsPerHour}
-                value={stats.pointsPerHour === null ? '—' : formatSigned(stats.pointsPerHour, 1)}
-                tone={stats.pointsPerHour === null ? colors.text : toneColor(stats.pointsPerHour)}
-                hint={
-                  stats.minutesPlayed > 0
-                    ? `${formatPercent(stats.durationCoverage * 100)} con duración`
-                    : 'cargá duración'
-                }
-              />
               <StatTile
                 label={strings.stats.avg}
                 value={formatSigned(stats.avg, 1)}
@@ -131,9 +139,7 @@ export default function DashboardScreen() {
                 label={strings.stats.winRate}
                 value={formatPercent(stats.winRate, 0)}
                 tone={stats.winRate >= 50 ? colors.positive : colors.negative}
-                hint={`${stats.wins}W · ${stats.losses}L${
-                  stats.pushes ? ` · ${stats.pushes}=` : ''
-                }`}
+                hint={`${stats.wins}W · ${stats.losses}L${stats.pushes ? ` · ${stats.pushes}=` : ''}`}
               />
               <StatTile
                 label={strings.stats.currentStreak}
@@ -154,45 +160,26 @@ export default function DashboardScreen() {
                 hint={`prom. perdida ${formatSigned(stats.avgLoss, 0)}`}
               />
               <StatTile
-                label={strings.stats.hoursPlayed}
-                value={formatHours(stats.minutesPlayed)}
-                hint={
-                  stats.count > 0 && stats.minutesPlayed > 0
-                    ? `sesión típica ${formatDuration(stats.minutesPlayed / stats.count)}`
-                    : undefined
-                }
-              />
-              <StatTile
                 label={strings.stats.sessions}
                 value={formatNumber(stats.count)}
-                hint={rangeDays ? `últimos ${rangeDays} días` : 'historial completo'}
+                hint={rangeDays ? `últimas ${rangeDays} sesiones` : 'historial completo'}
               />
             </View>
 
-            {/* Intervalo de confianza */}
             {stats.confidence ? (
               <View style={styles.confidence}>
                 <AppText variant="label">{strings.dashboard.confidenceTitle}</AppText>
-                <AppText variant="metricMd" style={[styles.confidenceValue, tabularNumbers]}>
-                  {`${formatSigned(stats.confidence.low, 1)}  …  ${formatSigned(
-                    stats.confidence.high,
-                    1
-                  )}`}
+                <AppText variant="metricMd" color={colors.accent} style={[styles.confidenceValue, tabularNumbers]}>
+                  {`${formatSigned(stats.confidence.low, 1)}  …  ${formatSigned(stats.confidence.high, 1)}`}
                 </AppText>
                 <AppText variant="bodySm">{strings.dashboard.confidenceHelp}</AppText>
               </View>
             ) : null}
 
-            {/* Desgloses */}
             <SectionLabel style={styles.sectionSpaced}>
               {strings.dashboard.breakdownStakes}
             </SectionLabel>
             <BreakdownTable rows={byStakes} />
-
-            <SectionLabel style={styles.sectionSpaced}>
-              {strings.dashboard.breakdownWeekday}
-            </SectionLabel>
-            <BreakdownTable rows={byWeekday} />
           </>
         )}
       </ScrollView>
@@ -215,6 +202,10 @@ const styles = StyleSheet.create({
   },
   sectionSpaced: {
     marginTop: spacing.xxl,
+  },
+  chartSelectorRow: {
+    paddingHorizontal: layout.screenPadding,
+    marginBottom: spacing.md,
   },
   grid: {
     flexDirection: 'row',

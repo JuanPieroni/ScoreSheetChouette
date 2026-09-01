@@ -121,7 +121,8 @@ export default function VarianceChart({ cumulative, emptyMessage }) {
               radius: 4,
               pointerLabelWidth: 130,
               pointerLabelHeight: 62,
-              activatePointersOnLongPress: false,
+              activatePointersOnLongPress: true,
+              persistPointer: true,
               autoAdjustPointerLabelPosition: true,
               pointerLabelComponent: (items) => {
                 const item = items?.[0];

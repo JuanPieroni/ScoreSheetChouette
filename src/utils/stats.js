@@ -58,7 +58,22 @@ function maxDrawdown(cumulative) {
     const drop = point.value - peak;
     if (drop < worst) worst = drop;
   }
-  return worst; // <= 0
+  return worst;
+}
+
+function maxDrawup(cumulative) {
+  if (!cumulative.length) return 0;
+  let floor = cumulative[0].value;
+  let best = 0;
+  for (const point of cumulative) {
+    if (point.value < floor) {
+      floor = point.value;
+    } else {
+      const rise = point.value - floor;
+      if (rise > best) best = rise;
+    }
+  }
+  return best;
 }
 
 /** Racha actual: positiva si son victorias, negativa si son derrotas. */
@@ -141,16 +156,11 @@ export function groupByMonth(sessions) {
   return [...groups.values()].sort((a, b) => (a.monthKey < b.monthKey ? 1 : -1));
 }
 
-/** Filtra por ventana de dias hacia atras desde hoy. days=null -> todo. */
-export function filterByDays(sessions, days) {
-  if (!days) return sessions;
-  const limit = new Date();
-  limit.setHours(0, 0, 0, 0);
-  limit.setDate(limit.getDate() - days);
-  return sessions.filter((session) => {
-    const [y, m, d] = session.date.split('-').map(Number);
-    return new Date(y, m - 1, d) >= limit;
-  });
+/** Devuelve las ultimas N sesiones. n=null -> todas. */
+export function filterByCount(sessions, n) {
+  if (!n) return sessions;
+  const sorted = sortSessions(sessions);
+  return sorted.slice(-n);
 }
 
 /** Metricas completas del set de sesiones recibido. */

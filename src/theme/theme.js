@@ -22,12 +22,12 @@ export const colors = {
   textMuted: '#5A646E',
 
   // Semanticos
-  positive: '#caeb0e',
+  positive: '#0eeb4d',
   negative: '#FF3800',
   neutral: '#f6f6f7',
 
   // Acento (= positivo, un solo acento con rol claro)
-  accent: '#03C03C',
+  accent: '#03c0a4',
   accentContrast: '#010B13',
 
   // Overlays

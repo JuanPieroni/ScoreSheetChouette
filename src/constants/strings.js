@@ -106,9 +106,9 @@ export const strings = {
     loading: 'Cargando…',
     noData: '—',
     all: 'Todo',
-    days30: '30 días',
-    days90: '90 días',
-    days365: '1 año',
+    last10: 'Últ. 10',
+    last25: 'Últ. 25',
+    last50: 'Últ. 50',
   },
 };
 
