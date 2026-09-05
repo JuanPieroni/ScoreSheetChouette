@@ -39,8 +39,8 @@ export default function SessionsScreen() {
       <View style={styles.sectionHeader}>
         <AppText variant="label">{section.title}</AppText>
         <AppText
-          variant="metricMd"
-          color={toneColor(section.total)}
+          variant="metricSm"
+          color={colors.textSecondary}
           style={tabularNumbers}
         >
           {formatSigned(section.total)}
